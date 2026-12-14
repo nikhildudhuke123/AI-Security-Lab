@@ -33,3 +33,6 @@ temp/
 *.bin
 models/
 datasets/
+
+# Local vector databases
+**/storage/

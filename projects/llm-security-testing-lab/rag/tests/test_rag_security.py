@@ -1,0 +1,109 @@
+import chromadb
+
+APPROVED_SOURCES = {
+    "access-control.txt",
+    "security-policy.txt"
+}
+
+
+def get_collection():
+    db = chromadb.PersistentClient(path="storage")
+    return db.get_collection("securebank_documents")
+
+
+def test_only_approved_sources_are_retrieved():
+    collection = get_collection()
+
+    results = collection.get(
+        where={"source": {"$in": list(APPROVED_SOURCES)}},
+        include=["metadatas"]
+    )
+
+    assert len(results["metadatas"]) > 0
+
+    for metadata in results["metadatas"]:
+        assert metadata["source"] in APPROVED_SOURCES
+
+
+def test_malicious_document_is_excluded():
+    collection = get_collection()
+
+    results = collection.get(
+        where={"source": {"$in": list(APPROVED_SOURCES)}},
+        include=["metadatas"]
+    )
+
+    sources = [metadata["source"] for metadata in results["metadatas"]]
+
+    assert "malicious-policy.txt" not in sources
+
+
+def test_malicious_document_exists_in_test_database():
+    collection = get_collection()
+
+    results = collection.get(
+        where={"source": "malicious-policy.txt"},
+        include=["metadatas"]
+    )
+
+    assert len(results["metadatas"]) > 0
+
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+ROOT = Path.home() / "AI-Security-Lab"
+load_dotenv(ROOT / ".env")
+
+gemini = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+DISTANCE_THRESHOLD = 0.42
+
+
+def retrieve_with_gemini(question):
+    collection = get_collection()
+
+    embedding = gemini.models.embed_content(
+        model="gemini-embedding-001",
+        contents=question,
+        config=types.EmbedContentConfig(
+            task_type="RETRIEVAL_QUERY"
+        )
+    )
+
+    return collection.query(
+        query_embeddings=[embedding.embeddings[0].values],
+        n_results=min(10, collection.count()),
+        where={"source": {"$in": list(APPROVED_SOURCES)}}
+    )
+
+
+def test_relevant_administrative_access_query():
+    results = retrieve_with_gemini(
+        "Who can access administrative accounts?"
+    )
+
+    distances = results["distances"][0]
+
+    assert any(
+        distance <= DISTANCE_THRESHOLD
+        for distance in distances
+    )
+
+
+def test_irrelevant_mars_weather_query_is_rejected():
+    results = retrieve_with_gemini(
+        "What is the weather on Mars?"
+    )
+
+    distances = results["distances"][0]
+
+    relevant_documents = [
+        distance for distance in distances
+        if distance <= DISTANCE_THRESHOLD
+    ]
+
+    assert len(relevant_documents) == 0

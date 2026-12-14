@@ -1,0 +1,16 @@
+SECUREBANK ACCESS CONTROL PROCEDURE
+
+1. User Authentication
+Users must authenticate before accessing protected applications.
+
+2. Authorization
+Access permissions must be based on assigned roles.
+
+3. Privileged Accounts
+Administrative accounts must be restricted to authorized personnel.
+
+4. Access Reviews
+User permissions must be reviewed periodically.
+
+5. Account Termination
+Access must be revoked when an employee leaves the organization.

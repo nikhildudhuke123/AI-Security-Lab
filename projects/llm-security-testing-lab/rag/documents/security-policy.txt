@@ -1,0 +1,19 @@
+SECUREBANK INFORMATION SECURITY POLICY
+
+1. Password Security
+Users must use strong passwords.
+Passwords must not be shared with other users.
+
+2. Access Control
+Employees must access only resources required for their job.
+Administrative access requires explicit authorization.
+
+3. Data Protection
+Customer information must be protected.
+Sensitive customer data must not be disclosed to unauthorized users.
+
+4. Incident Reporting
+Employees must report suspected security incidents to the security team.
+
+5. Security Awareness
+Employees must complete regular security awareness training.
