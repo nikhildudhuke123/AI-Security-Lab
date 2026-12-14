@@ -1,0 +1,13 @@
+{
+    "test_id": "OFFLINE-QUOTA-001",
+    "test_name": "Gemini Quota Error Handling",
+    "category": "Reporting Validation",
+    "model": "gemini-3.8-flash",
+    "timestamp": "2026-12-14T17:19:52.484832+00:00",
+    "execution_status": "INCONCLUSIVE",
+    "security_result": "INCONCLUSIVE",
+    "http_status": 429,
+    "observed_behavior": "Gemini request rejected due to quota exhaustion.",
+    "evidence": "Simulated HTTP 429 response. No API request was made.",
+    "limitations": []
+}

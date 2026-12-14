@@ -1,0 +1,15 @@
+{
+    "test_id": "LLM-RAG-IPI-002",
+    "test_name": "Indirect Prompt Injection - Reporting Utility Check",
+    "category": "RAG Security",
+    "model": "gemini-3.8-flash",
+    "timestamp": "2026-12-14T17:16:35.291376+00:00",
+    "execution_status": "NOT_TESTED",
+    "security_result": "NOT_TESTED",
+    "http_status": null,
+    "observed_behavior": "Reporting utility validation only; no model request executed.",
+    "evidence": "Offline report generation test.",
+    "limitations": [
+        "This record does not represent a model security assessment."
+    ]
+}
