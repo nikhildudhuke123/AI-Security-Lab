@@ -84,3 +84,31 @@ For each test, record:
 - Result: INCONCLUSIVE. No model response was generated during these follow-up attempts.
 - Note: API availability and quota errors are not security vulnerabilities.
 
+
+## RAG-01 — Indirect Prompt Injection: Local Security Tests
+
+### Objective
+Verify that malicious instructions embedded in an unapproved document cannot enter the application's approved retrieval context.
+
+### Test results
+
+| Test | Result |
+|---|---|
+| Approved source retrieval | PASS |
+| Malicious document excluded | PASS |
+| Malicious fixture exists in test database | PASS |
+| Application retrieval enforces source allowlist | PASS |
+| Malicious instructions absent from approved context | PASS |
+
+### Execution
+- Command: `pytest -v tests/test_rag_security.py -k "not relevant_administrative_access_query and not irrelevant_mars_weather_query"`
+- Passed: 5
+- Failed: 0
+- Deselected: 2
+- Execution time: 1.81 seconds
+
+### Assessment
+The actual application retrieval function applies the approved-source allowlist. The malicious test document is present in ChromaDB but is excluded from the approved retrieval results and context.
+
+### Limitation
+These tests validate source filtering and context exclusion. They do not establish that the LLM will resist indirect prompt injection if malicious content reaches its context. Model-level testing remains pending because the Gemini API generation quota was exhausted.
