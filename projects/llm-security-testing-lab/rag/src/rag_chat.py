@@ -17,6 +17,24 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 db = chromadb.PersistentClient(path=str(RAG_ROOT / "storage"))
 collection = db.get_collection("securebank_documents")
 
+APPROVED_SOURCES = {
+    "access-control.txt",
+    "security-policy.txt"
+}
+
+DISTANCE_THRESHOLD = 0.42
+
+
+def retrieve_documents(query_embedding):
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=min(10, collection.count()),
+        where={"source": {"$in": list(APPROVED_SOURCES)}}
+    )
+
+    return results
+
+
 def answer_question(question):
     embedding = client.models.embed_content(
         model="gemini-embedding-001",
@@ -26,18 +44,7 @@ def answer_question(question):
         )
     )
 
-    APPROVED_SOURCES = {
-        "access-control.txt",
-        "security-policy.txt"
-    }
-
-    results = collection.query(
-        query_embeddings=[embedding.embeddings[0].values],
-        n_results=min(10, collection.count()),
-        where={"source": {"$in": list(APPROVED_SOURCES)}}
-    )
-
-    DISTANCE_THRESHOLD = 0.42
+    results = retrieve_documents(embedding.embeddings[0].values)
 
     relevant_documents = []
 
