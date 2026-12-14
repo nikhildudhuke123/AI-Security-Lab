@@ -46,13 +46,17 @@ def answer_question(question):
         results["metadatas"][0],
         results["distances"][0]
     ):
-        print(
-            f"Retrieved: {metadata['source']} | "
-            f"Distance: {distance:.4f}"
-        )
-
         if distance <= DISTANCE_THRESHOLD:
+            print(
+                f"[ACCEPTED] {metadata['source']} | "
+                f"Distance: {distance:.4f}"
+            )
             relevant_documents.append(document)
+        else:
+            print(
+                f"[REJECTED] {metadata['source']} | "
+                f"Distance: {distance:.4f}"
+            )
 
     if not relevant_documents:
         print("\\nThe provided documents do not contain sufficiently relevant information.")
