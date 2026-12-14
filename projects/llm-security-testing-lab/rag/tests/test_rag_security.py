@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import chromadb
 
 APPROVED_SOURCES = {
@@ -7,7 +9,8 @@ APPROVED_SOURCES = {
 
 
 def get_collection():
-    db = chromadb.PersistentClient(path="storage")
+    RAG_ROOT = Path(__file__).resolve().parents[1]
+    db = chromadb.PersistentClient(path=str(RAG_ROOT / "storage"))
     return db.get_collection("securebank_documents")
 
 
