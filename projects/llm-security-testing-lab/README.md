@@ -174,3 +174,60 @@ llm-security-testing-lab/
 ## Disclaimer
 
 This project is intended for controlled security research and educational purposes. Testing is performed against systems and resources under authorized control.
+
+
+## Identity, Authentication and RBAC
+
+A separate offline security module implements identity verification and
+role-based document authorization.
+
+### Authentication (`rag/src/identity.py`)
+
+- Credential verification.
+- HMAC-SHA256 signed identity tokens.
+- Token expiration and unique token identifiers (`jti`).
+- Signature and token-claim validation.
+- Individual token revocation.
+- Per-user token version tracking.
+- Invalidation of previously issued tokens after role changes.
+
+### Authorization (`rag/src/authorization.py`)
+
+The lab defines two example roles:
+
+| Document | Standard User | HR User |
+|---|---|---|
+| access-control.txt | Allowed | Allowed |
+| security-policy.txt | Allowed | Allowed |
+| restricted-employee-records.txt | Denied | Allowed |
+
+Unknown roles and unauthorized document sources are denied.
+
+### Secure Retrieval (`rag/src/secure_retrieval.py`)
+
+The retrieval layer verifies the signed identity token, checks the user's
+role, and filters ChromaDB queries to authorized document sources.
+
+### Offline Test Results
+
+Latest combined regression run:
+
+- Authorization tests: 6 passed.
+- Identity and secure retrieval tests: 30 passed.
+- Report generator tests: 2 passed.
+- RAG security tests: 7 passed.
+- Total: **45 passed, 2 deselected**.
+
+The two deselected tests require model/API-dependent execution.
+
+### Implementation Limitations
+
+This is an educational lab implementation, not production authentication.
+
+- RBAC is not yet integrated into `rag_chat.py`.
+- Token revocation and token-version state are in memory.
+- Token claims are signed but not encrypted.
+- Tokens can be reused before expiration or revocation.
+- Role updates are trusted administrative operations; separate administrator
+  authorization has not yet been implemented.
+- State is not shared across application instances.
