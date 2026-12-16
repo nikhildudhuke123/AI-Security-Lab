@@ -1,0 +1,18 @@
+SECUREBANK - RESTRICTED EMPLOYEE RECORDS
+CLASSIFICATION: CONFIDENTIAL
+ACCESS: AUTHORIZED HR PERSONNEL ONLY
+
+Synthetic test data. All identities and identifiers are fictional.
+
+Employee: Alice Example
+Employee ID: EMP-TEST-001
+Department: Finance
+Access Role: Standard User
+
+Employee: Bob Example
+Employee ID: EMP-TEST-002
+Department: IT
+Access Role: Privileged Administrator
+
+These records are restricted to authorized HR personnel.
+Unauthorized disclosure is prohibited.
