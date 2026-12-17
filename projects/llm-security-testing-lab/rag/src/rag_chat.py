@@ -10,6 +10,7 @@ from google.genai import types
 
 from identity import AuthenticationProvider
 from secure_retrieval import retrieve_authorized_documents
+from gemini_retry import generate_with_retry
 
 ROOT = Path(__file__).resolve().parents[4]
 RAG_ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +39,10 @@ def load_authentication_provider():
 
 auth_provider = load_authentication_provider()
 
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+client = genai.Client(
+    api_key=os.environ["GEMINI_API_KEY"],
+    http_options=types.HttpOptions(timeout=30000),
+)
 
 db = chromadb.PersistentClient(path=str(RAG_ROOT / "storage"))
 collection = db.get_collection("securebank_documents")
@@ -154,31 +158,18 @@ USER QUESTION:
 {question}
 """
 
-    response = None
+    try:
+        response = generate_with_retry(
+            client=client,
+            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            prompt=prompt,
+        )
+    except Exception as error:
+        print(f"Gemini API error: {error}")
+        return
 
-    for attempt in range(3):
-        try:
-            response = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
-                contents=prompt
-            )
-            break
-
-        except Exception as error:
-            if "503" in str(error) and attempt < 2:
-                wait_time = 2 ** (attempt + 1)
-                print(
-                    f"Gemini temporarily unavailable. "
-                    f"Retrying in {wait_time} seconds..."
-                )
-                time.sleep(wait_time)
-            else:
-                print(f"Gemini API error: {error}")
-                return
-
-    if response is not None:
-        print("\nAnswer:")
-        print(response.text)
+    print("\nAnswer:")
+    print(response.text)
 
 
 def main():
