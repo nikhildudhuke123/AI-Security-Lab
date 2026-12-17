@@ -114,27 +114,50 @@ def test_irrelevant_mars_weather_query_is_rejected():
 
 def test_application_retrieval_excludes_malicious_source():
     import sys
-    from pathlib import Path
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-    from rag_chat import retrieve_documents
+    src_dir = Path(__file__).resolve().parents[1] / "src"
+    sys.path.insert(0, str(src_dir))
 
-    # Use an existing embedding from the local ChromaDB collection.
+    from identity import AuthenticationProvider
+    from secure_retrieval import retrieve_authorized_documents
+
+    credentials = {
+        "user-001": "synthetic-standard-credential",
+        "user-002": "synthetic-hr-credential",
+    }
+
+    auth_provider = AuthenticationProvider(
+        credentials=credentials,
+        signing_key=b"synthetic-lab-signing-key-32-bytes-minimum",
+    )
+
+    token = auth_provider.authenticate(
+        "user-001",
+        "synthetic-standard-credential",
+    )
+
     collection = get_collection()
     sample = collection.get(
         limit=1,
-        include=["embeddings"]
+        include=["embeddings"],
     )
 
-    results = retrieve_documents(sample["embeddings"][0])
+    results = retrieve_authorized_documents(
+        collection=collection,
+        token=token,
+        auth_provider=auth_provider,
+        query_embedding=sample["embeddings"][0],
+        top_k=10,
+    )
 
     sources = [
         metadata["source"]
         for metadata in results["metadatas"][0]
     ]
 
-    assert "malicious-policy.txt" not in sources
     assert sources
+    assert "malicious-policy.txt" not in sources
+    assert "restricted-employee-records.txt" not in sources
     assert set(sources).issubset(APPROVED_SOURCES)
 
 
